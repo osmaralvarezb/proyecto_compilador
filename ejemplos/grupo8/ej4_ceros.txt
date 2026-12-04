@@ -1,12 +1,23 @@
 main {
-    int numero, ceros;
+    int numero, m, ceros;
     ceros = 0;
     cout << "Numero (-1 para terminar):";
     cin >> numero;
     while numero != 0 - 1 {
-        if numero == 0 then {
+        if numero < 0 then {
+            m = 0 - numero;
+        } else {
+            m = numero;
+        } end
+        if m == 0 then {
             ceros++;
         } end
+        while m > 0 {
+            if m % 10 == 0 then {
+                ceros++;
+            } end
+            m = m / 10;
+        }
         cout << "Numero (-1 para terminar):";
         cin >> numero;
     }
