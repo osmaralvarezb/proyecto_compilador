@@ -197,7 +197,7 @@ def run(text, input_fn, output_fn, max_steps=1_000_000):
 AYUDA = """
 COMANDOS DE LA MAQUINA TM:
  h        Mostrar esta ayuda
- v        Ver codigo intermedio (.ci) generado desde el compilador
+ v [ci]   Ver codigo intermedio (.ci) del mismo programa (o el archivo indicado)
  i b n    Ver n instrucciones TM desde la direccion b
  d b n    Ver n posiciones de memoria de datos desde b
  r        Ver el contenido de los registros
@@ -255,13 +255,16 @@ def main(pgm_name):
             icount = not icount
             print("Printing instruction count now " + ("on." if icount else "off."))
         elif cmd == "v":
-            ci = os.path.splitext(pgm_name)[0] + ".ci"
+            # "v" busca el .ci con el mismo nombre y carpeta que el .tm; "v ruta.ci" abre otro
+            ci = " ".join(args) if args else os.path.splitext(pgm_name)[0] + ".ci"
             if os.path.exists(ci):
                 print(f"\n======= CODIGO INTERMEDIO: {ci} =======")
                 print(open(ci, encoding="utf-8").read())
                 print("======= FIN DEL CODIGO INTERMEDIO =======\n")
             else:
-                print(f"\nNo se encontro el codigo intermedio: {ci}\n")
+                print(f"\nNo se encontro el codigo intermedio: {os.path.abspath(ci)}")
+                print("El compilador escribe el .tm y el .ci juntos, en la carpeta del programa fuente.")
+                print("Si copiaste o moviste el .tm, copia tambien el .ci, o escribe: v ruta\\del\\archivo.ci\n")
         elif cmd == "r":
             for i in range(NO_REGS):
                 print(f"{i}: {format_value(machine.reg[i]):>4}    ", end="\n" if i % 4 == 3 else "")
