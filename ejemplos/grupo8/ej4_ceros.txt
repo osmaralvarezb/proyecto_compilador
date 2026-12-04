@@ -1,0 +1,14 @@
+main {
+    int numero, ceros;
+    ceros = 0;
+    cout << "Numero (-1 para terminar):";
+    cin >> numero;
+    while numero != 0 - 1 {
+        if numero == 0 then {
+            ceros++;
+        } end
+        cout << "Numero (-1 para terminar):";
+        cin >> numero;
+    }
+    cout << "Cantidad de ceros: " << ceros;
+}

@@ -1,0 +1,9 @@
+main {
+    float costo, pago, cambio;
+    cout << "Costo del articulo:";
+    cin >> costo;
+    cout << "Dinero entregado por el cliente:";
+    cin >> pago;
+    cambio = pago - costo;
+    cout << "Cambio a entregar: " << cambio;
+}

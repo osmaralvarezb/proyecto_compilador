@@ -1,7 +1,13 @@
 """Traducción a Python de tm.c (Louden, versión del aula): simulador de la Tiny Machine.
 
-Mismo conjunto de instrucciones, mismos tamaños de memoria y mismos mensajes que tm.c.
-La TM sólo maneja enteros.
+Mismas instrucciones, mensajes y menú de comandos que tm.c, adaptada (con permiso de la
+docente) para que se ejecuten todas las reglas del lenguaje del proyecto:
+  - registros y memoria guardan int o float; LDC acepta constantes reales
+  - DIVF  r,s,t   división real (DIV sigue siendo entera, truncada hacia cero como en C)
+  - INF   r,0,0   lee un número real (IN sigue leyendo un entero)
+  - OUTC  r,0,0   escribe el carácter cuyo código está en reg(r): cadenas y salto de línea de cout
+  - OUT   r,0,0   escribe sólo el número, sin texto ni salto de línea (cout agrega el salto con OUTC)
+  - IADDR_SIZE pasa de 1024 a 8192, porque cada carácter de una cadena ocupa 2 instrucciones
 
 Uso por consola (igual que tm.exe):  python tm.py programa.tm
 """
@@ -10,13 +16,13 @@ import os
 import re
 import sys
 
-IADDR_SIZE = 1024
+IADDR_SIZE = 8192
 DADDR_SIZE = 1024
 NO_REGS = 8
 PC_REG = 7
 
 # opCodeTab: RR, RM y RA
-OPS_RR = ("HALT", "IN", "OUT", "ADD", "SUB", "MUL", "DIV")
+OPS_RR = ("HALT", "IN", "INF", "OUT", "OUTC", "ADD", "SUB", "MUL", "DIV", "DIVF")
 OPS_RM = ("LD", "ST")
 OPS_RA = ("LDA", "LDC", "JLT", "JLE", "JGT", "JGE", "JEQ", "JNE")
 
@@ -27,8 +33,9 @@ stepResultTab = ["Correcto", "Ejecucion finalizada (HALT)", "Error: memoria de i
 
 _LINEA = re.compile(r"^\s*(\d+)\s*:\s*([A-Za-z]+)\s*(.*)$")
 _RR = re.compile(r"^\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)")
-_RM = re.compile(r"^\s*(\d+)\s*,\s*([+-]?\d+)\s*[(,]\s*(\d+)")
+_RM = re.compile(r"^\s*(\d+)\s*,\s*([+-]?\d+(?:\.\d*)?(?:[eE][+-]?\d+)?)\s*[(,]\s*(\d+)")
 _NUM = re.compile(r"^\s*[+-]?\d+\s*$")
+_REAL = re.compile(r"^\s*[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?\s*$")
 
 
 class TMError(Exception):
@@ -41,6 +48,12 @@ def op_class(op):
     if op in OPS_RM:
         return "RM"
     return "RA"
+
+
+def format_value(v):
+    if isinstance(v, float):
+        return repr(round(v, 6))
+    return str(v)
 
 
 def c_div(a, b):
@@ -75,7 +88,9 @@ class TM:
             a = (_RR if op_class(op) == "RR" else _RM).match(rest)
             if not a:
                 raise TMError(f"Line {line_no} (Instruction {loc})   Bad operands")
-            r, d, s = (int(x) for x in a.groups())
+            r, d, s = a.groups()
+            r, s = int(r), int(s)
+            d = float(d) if any(c in d for c in ".eE") else int(d)
             if r >= NO_REGS or s >= NO_REGS or (op_class(op) == "RR" and d >= NO_REGS):
                 raise TMError(f"Line {line_no} (Instruction {loc})   Bad register")
             self.iMem[loc] = (op, r, d, s)
@@ -84,7 +99,7 @@ class TM:
         op, r, a2, a3 = self.iMem[loc]
         if op_class(op) == "RR":
             return f"{loc:5d}: {op:>6}{r:3d},{a2},{a3}"
-        return f"{loc:5d}: {op:>6}{r:3d},{a2:3d}({a3})"
+        return f"{loc:5d}: {op:>6}{r:3d},{a2:>3}({a3})"
 
     def stepTM(self, input_fn, output_fn):
         """Ejecuta una instrucción. input_fn(prompt) -> str | None; output_fn(texto)."""
@@ -115,8 +130,19 @@ class TM:
                     reg[r] = int(dato)
                     break
                 output_fn("Illegal value\n")
+        elif op == "INF":
+            while True:
+                dato = input_fn("Ingrese un numero real (INF): ")
+                if dato is None:
+                    return srHALT
+                if _REAL.match(dato):
+                    reg[r] = float(dato)
+                    break
+                output_fn("Illegal value\n")
         elif op == "OUT":
-            output_fn(f"Resultado del programa (OUT): {reg[r]}\n")
+            output_fn(format_value(reg[r]))
+        elif op == "OUTC":
+            output_fn(chr(int(reg[r])))
         elif op == "ADD":
             reg[r] = reg[s] + reg[t]
         elif op == "SUB":
@@ -126,7 +152,14 @@ class TM:
         elif op == "DIV":
             if reg[t] == 0:
                 return srZERODIVIDE
-            reg[r] = c_div(reg[s], reg[t])
+            if isinstance(reg[s], int) and isinstance(reg[t], int):
+                reg[r] = c_div(reg[s], reg[t])
+            else:
+                reg[r] = reg[s] / reg[t]
+        elif op == "DIVF":
+            if reg[t] == 0:
+                return srZERODIVIDE
+            reg[r] = reg[s] / reg[t]
         elif op == "LD":
             reg[r] = dMem[m]
         elif op == "ST":
@@ -231,7 +264,7 @@ def main(pgm_name):
                 print(f"\nNo se encontro el codigo intermedio: {ci}\n")
         elif cmd == "r":
             for i in range(NO_REGS):
-                print(f"{i}: {machine.reg[i]:4d}    ", end="\n" if i % 4 == 3 else "")
+                print(f"{i}: {format_value(machine.reg[i]):>4}    ", end="\n" if i % 4 == 3 else "")
         elif cmd == "i":
             if nums:
                 iloc = nums[0]
@@ -245,7 +278,7 @@ def main(pgm_name):
                 dloc = nums[0]
             n = nums[1] if len(nums) > 1 else 1
             while 0 <= dloc < DADDR_SIZE and n > 0:
-                print(f"{dloc:5d}: {machine.dMem[dloc]:5d}")
+                print(f"{dloc:5d}: {format_value(machine.dMem[dloc]):>5}")
                 dloc += 1
                 n -= 1
         elif cmd == "c":
