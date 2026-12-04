@@ -1,0 +1,14 @@
+main {
+    int p, q, resultado;
+    cout << "Valor de P:";
+    cin >> p;
+    cout << "Valor de Q:";
+    cin >> q;
+    resultado = p ^ 3 + q ^ 4 - 2 * p ^ 2;
+    cout << "P^3 + Q^4 - 2*P^2 = " << resultado;
+    if resultado < 680 then {
+        cout << "Satisfacen la expresion = " << 1;
+    } else {
+        cout << "No satisfacen la expresion = " << 0;
+    } end
+}

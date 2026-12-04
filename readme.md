@@ -55,6 +55,9 @@ En el IDE, **Intermedio** genera `.tm` y `.ci` junto al archivo fuente (o `progr
 "Código Intermedio" y "Código intermedio de tres direcciones". **Ejecutar** recompila el fuente actual y corre el `.tm` en la TM;
 las entradas `IN` se piden en un cuadro de diálogo y la salida aparece en la pestaña "Ejecución".
 
-Extensiones a la TM de Louden para cubrir el lenguaje: `DIVF` (división real), `INF` (lectura real),
-`OUTC` (escribir un carácter, para cadenas y saltos de línea). `%` y `^` se generan con DIV/MUL/SUB y un ciclo.
-El lenguaje no tiene menos unario: `-1` se escribe `0 - 1`.
+La TM de `tm.py` es la traducción de `tm.c` (mismas instrucciones, mensajes y menú h/g/s/r/i/d/t/p/c/v/q),
+adaptada con permiso de la docente para cubrir el lenguaje: registros con int o float, `DIVF` (división real),
+`INF` (lectura real), `OUTC` (escribir un carácter, para cadenas y saltos de línea), `OUT` sin texto extra y memoria de
+instrucciones de 8192. `%` y `^` se generan con DIV/MUL/SUB y un ciclo. El lenguaje no tiene menos unario: `-1` se escribe `0 - 1`.
+
+Programas de ejemplo del grupo 8 y guía de la revisión en vivo: `ejemplos/grupo8/` (ver `DEMO.md`).

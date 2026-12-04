@@ -1,0 +1,3 @@
+*.tm
+*.ci
+__pycache__/

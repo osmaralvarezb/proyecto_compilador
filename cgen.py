@@ -11,7 +11,7 @@ Correspondencia árbol TINY -> árbol de este compilador (ParseNode):
   ExpK  OpK      -> nodo operador binario (+ - * / % ^ < <= > >= == != && ||) o unario (!)
   sibling        -> hijos de un nodo "bloque"
 
-Extensiones a la TM de Louden (implementadas en tm.py):
+Extensiones a la TM de Louden (implementadas en tm.py, autorizadas para soportar float y cadenas):
   DIVF  división real (DIV es entera, truncada como en C)
   INF   lectura de un valor real (IN lee entero)
   OUTC  escribe el carácter cuyo código está en el registro (para cadenas y salto de línea)
@@ -23,6 +23,10 @@ from tm_code import CodeEmitter, pc, mp, gp, ac, ac1, ac2
 COMPARACIONES = {"<": "JLT", "<=": "JLE", ">": "JGT", ">=": "JGE", "==": "JEQ", "!=": "JNE"}
 BINARIOS = set(COMPARACIONES) | {"+", "-", "*", "/", "%", "^", "&&", "||"}
 SENTENCIAS = {"main", "bloque", "decl", "=", "++", "--", "if", "while", "do-while", "do-until", "cin", "cout"}
+
+
+class CodeGenError(Exception):
+    pass
 
 
 class CodeGenerator:
@@ -207,7 +211,7 @@ class CodeGenerator:
             e.emitComment("<- Op")
 
         else:
-            e.emitComment(f"BUG: nodo desconocido '{t.name}'")
+            raise CodeGenError(f"Línea {t.line}: no se sabe generar código para '{t.name}'")
 
     # deja 1 en ac si el salto se cumple, 0 si no (patrón de cgen.c para < y ==)
     def _booleano(self, salto, comentario):
@@ -227,7 +231,7 @@ class CodeGenerator:
 
 
 def codeGen(syntax_tree, symtab, codefile, trace_code=True):
-    """Genera el texto del archivo .tm para el árbol anotado (ya validado semánticamente)."""
+    """Genera el .tm para el árbol anotado (ya validado). Regresa (texto_tm, avisos)."""
     g = CodeGenerator(symtab, trace_code)
     e = g.e
     e.emitComment("TINY Compilation to TM Code")
@@ -239,4 +243,4 @@ def codeGen(syntax_tree, symtab, codefile, trace_code=True):
     g.cGen(syntax_tree)
     e.emitComment("End of execution.")
     e.emitRO("HALT", 0, 0, 0, "")
-    return e.text()
+    return e.text(), []

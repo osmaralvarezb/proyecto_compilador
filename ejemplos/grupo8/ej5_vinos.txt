@@ -1,0 +1,51 @@
+main {
+    int n, anio, v1, v2, v3, v4, v5;
+    int tot1, tot2, tot3, tot4, tot5, totAnio;
+    int mayor2, anioMayor2, sinTipo3;
+    tot1 = 0; tot2 = 0; tot3 = 0; tot4 = 0; tot5 = 0;
+    mayor2 = 0 - 1;
+    anioMayor2 = 0;
+    sinTipo3 = 0;
+    cout << "Numero de anios:";
+    cin >> n;
+    anio = 1;
+    while anio <= n {
+        cout << "Anio " << anio;
+        cout << "Litros de vino tipo 1:";
+        cin >> v1;
+        cout << "Litros de vino tipo 2:";
+        cin >> v2;
+        cout << "Litros de vino tipo 3:";
+        cin >> v3;
+        cout << "Litros de vino tipo 4:";
+        cin >> v4;
+        cout << "Litros de vino tipo 5:";
+        cin >> v5;
+        tot1 = tot1 + v1;
+        tot2 = tot2 + v2;
+        tot3 = tot3 + v3;
+        tot4 = tot4 + v4;
+        tot5 = tot5 + v5;
+        totAnio = v1 + v2 + v3 + v4 + v5;
+        cout << "b) Total producido en el anio: " << totAnio;
+        if v2 > mayor2 then {
+            mayor2 = v2;
+            anioMayor2 = anio;
+        } end
+        if v3 == 0 then {
+            cout << "d) Anio sin produccion de vino tipo 3: " << anio;
+            sinTipo3++;
+        } end
+        anio++;
+    }
+    cout << "a) Total vino tipo 1: " << tot1;
+    cout << "a) Total vino tipo 2: " << tot2;
+    cout << "a) Total vino tipo 3: " << tot3;
+    cout << "a) Total vino tipo 4: " << tot4;
+    cout << "a) Total vino tipo 5: " << tot5;
+    cout << "c) Anio con mas vino tipo 2: " << anioMayor2;
+    cout << "c) Litros de vino tipo 2 ese anio: " << mayor2;
+    if sinTipo3 == 0 then {
+        cout << "d) Todos los anios produjeron vino tipo 3";
+    } end
+}
